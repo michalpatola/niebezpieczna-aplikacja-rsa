@@ -2,24 +2,25 @@
 plik testowy to dzialan binarnych
 '''
 
-import os
+#Żeby działało odwoływanie do plków spoza obecnego katalogu
 import sys
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "rsa")))
+from pathlib import Path
+katalog_nadrzedny = Path(__file__).resolve().parent.parent
+sys.path.append(str(katalog_nadrzedny))
 
 from rsa.dzialania_binarne import (
-    usun_zera_wiodace,
+    _usun_zera_wiodace,
     dodaj,
-    dodaj_zera_na_koncu,
+    _dodaj_zera_na_koncu,
     pomnoz,
 )
 
 
-def test_usun_zera_wiodace():
-    assert usun_zera_wiodace("00101") == "101"
-    assert usun_zera_wiodace("101") == "101"
-    assert usun_zera_wiodace("1000") == "1000"
-    assert usun_zera_wiodace("0010") == "10"
+def test__usun_zera_wiodace():
+    assert _usun_zera_wiodace("00101") == "101"
+    assert _usun_zera_wiodace("101") == "101"
+    assert _usun_zera_wiodace("1000") == "1000"
+    assert _usun_zera_wiodace("0010") == "10"
 
 
 
@@ -34,10 +35,10 @@ def test_dodaj_rozne_dlugosci():
     assert int(dodaj("1010", "101"), 2) == 15
 
 
-def test_dodaj_zera_na_koncu():
-    assert dodaj_zera_na_koncu("11", 2) == "1100"    
-    assert dodaj_zera_na_koncu("1", 0) == "1"
-    assert dodaj_zera_na_koncu("101", 3) == "101000"
+def test__dodaj_zera_na_koncu():
+    assert _dodaj_zera_na_koncu("11", 2) == "1100"    
+    assert _dodaj_zera_na_koncu("1", 0) == "1"
+    assert _dodaj_zera_na_koncu("101", 3) == "101000"
 
 
 def test_pomnoz_zgodne_z_arytmetyka():
