@@ -1,12 +1,14 @@
+#Żeby działało odwoływanie do plków spoza obecnego katalogu
 import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "rsa")))
+from pathlib import Path
+katalog_nadrzedny = Path(__file__).resolve().parent.parent
+sys.path.append(str(katalog_nadrzedny))
 
-from rsa.miller_rabin import (
+from rng.miller_rabin import (
     rozloz_na_potege_dwojki,
     czy_pierwsza_miller_rabin
 )
-from rsa.rsa_male_liczby import czy_pierwsza
+from rsa.rsa_male_liczby import _czy_pierwsza
 
 def test_rozklad_na_potege_dwojki():
     # n - 1 = 2^s * d, d nieparzyste
@@ -44,7 +46,7 @@ def test_miller_rabin_dla_silnych_pseudopierwszych():
 
 
 def test_miller_rabin_dla_duzych_pierwszych():
-    # liczby, przy których dzielenie próbne z czy_pierwsza byłoby bardzo wolne
+    # liczby, przy których dzielenie próbne z _czy_pierwsza byłoby bardzo wolne
     for liczba in [2**31 - 1, 2**61 - 1, 1000000007, 999999999989]:
         assert czy_pierwsza_miller_rabin(liczba) is True
 
@@ -54,7 +56,7 @@ def test_miller_rabin_dla_iloczynu_duzych_pierwszych():
     assert czy_pierwsza_miller_rabin((2**31 - 1) * 1000000007) is False
 
 
-def test_miller_rabin_zgodny_z_czy_pierwsza():
+def test_miller_rabin_zgodny_z__czy_pierwsza():
     # porównanie z prostym testem na całym małym zakresie
     for liczba in range(-5, 20000):
-        assert czy_pierwsza_miller_rabin(liczba) == czy_pierwsza(liczba)
+        assert czy_pierwsza_miller_rabin(liczba) == _czy_pierwsza(liczba)

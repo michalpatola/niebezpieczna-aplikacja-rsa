@@ -1,5 +1,5 @@
 # napis zawierający wszystkie znaki obsługiwane przez nasz komunikator
-dopuszczone_znaki = r""" 0123456789aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźżAĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ`~!@#$%^&*()-_=+[]{}\|;:'",.<>/?"""
+DOPUSZCZONE_ZNAKI = r""" 0123456789aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźżAĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ`~!@#$%^&*()-_=+[]{}\|;:'",.<>/?"""
 
 
 # konwertuje liczbę dziesiętną na binarną
@@ -48,11 +48,11 @@ def _znajdz_indeks(znak: chr, napis: str) -> int:
 def _zakoduj_znak(znak: chr) -> str:
     if len(znak) != 1:
         raise Exception("Kodować można tylko pojedyncze znaki!")
-    if _znajdz_indeks(znak, dopuszczone_znaki) == -1:
+    if _znajdz_indeks(znak, DOPUSZCZONE_ZNAKI) == -1:
          raise Exception("Kodowany znak musi być na dozwolonej liście!")
     # dopuszczone znaki są kodowane w podanej kolejności od zera
     # wystarczyłoby 7 bitów, ale zapasowo wszystkie kody będą ośmiobitowe
-    return _dopelnij_do_bajtu(_dec_na_bin(_znajdz_indeks(znak, dopuszczone_znaki)))
+    return _dopelnij_do_bajtu(_dec_na_bin(_znajdz_indeks(znak, DOPUSZCZONE_ZNAKI)))
 
 
 # sprawdza, czy ciąg znaków składa się z samych zer i jedynek
@@ -71,10 +71,10 @@ def _odkoduj_znak(bity: str) -> chr:
 
     dec = _bin_na_dec(bity)
 
-    if dec >= len(dopuszczone_znaki):
+    if dec >= len(DOPUSZCZONE_ZNAKI):
         raise Exception("Brak znaku o podanym ciągu bitów na dozwolonej liście!")
 
-    return dopuszczone_znaki[dec]
+    return DOPUSZCZONE_ZNAKI[dec]
 
 
 # zakodowuje wiadomość na ciąg bitów zgodnie z poniższymi zasadami:

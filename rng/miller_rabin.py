@@ -1,4 +1,10 @@
-from rsa_male_liczby import szybkie_potegowanie_modulo
+#Żeby działało odwoływanie do plków spoza obecnego katalogu
+import sys
+from pathlib import Path
+katalog_nadrzedny = Path(__file__).resolve().parent.parent
+sys.path.append(str(katalog_nadrzedny))
+
+from rsa.rsa_male_liczby import _szybkie_potegowanie_modulo
 
 # podstawy swiadkow, im wiecej sprawdzimy tym lepiej, tutaj bierzemy pierwsze 12 liczb pierwszych
 PODSTAWY_MILLERA_RABINA = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
@@ -14,7 +20,7 @@ def rozloz_na_potege_dwojki(n):
 
 # sprawdzamy czy a jest swiadkiem zloznosci liczby n ( w sensie czy liczba n nie jest pierwsza )
 def czy_swiadek_zloznosci(a, n, s, d):
-    x=szybkie_potegowanie_modulo(a,d,n)
+    x=_szybkie_potegowanie_modulo(a,d,n)
 
     #a^d=1 albo a^d=-1 (mod n) znaczy, ze a nie jest swiadkiem
     if x==1 or x==n-1:
