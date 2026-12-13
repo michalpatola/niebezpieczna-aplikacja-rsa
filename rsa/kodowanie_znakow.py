@@ -77,7 +77,7 @@ def _odkoduj_znak(bity: str) -> chr:
     return DOPUSZCZONE_ZNAKI[dec]
 
 
-# zakodowuje wiadomość na ciąg bitów zgodnie z poniższymi zasadami:
+# koduje wiadomość na ciąg bitów zgodnie z poniższymi zasadami:
 # 1. wiadomości będą dzielone na bloki ośmioznakowe (czyli 64-bitowe) w celu szyfrowania, więc len(zakodowana_wiadomość) % 64 MUSI się równać 0
 # 2. każdy znak dopełnienia ostatniego bloku na razie będzie kodowany jako osiem jedynek (czyli odpowiadał liczbie dziesiętnej 255)
 # 3. dopełnienie będzie występować na KOŃCU ostatniego bloku

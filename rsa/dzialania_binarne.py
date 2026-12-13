@@ -4,7 +4,7 @@ Liczby ujemne kodowane są zwyczajnie przez dodanie znaku "-" na początku liczb
 
 
 # usuwa zera na początku liczby binarnej (DODATNIEJ lub UJEMNEJ)
-def _usun_zera_wiodace(liczba: str) -> str:
+def usun_zera_wiodace(liczba: str) -> str:
     czy_minus = False
     if liczba != "" and liczba[0] == "-":
         liczba = liczba[1:]
@@ -36,8 +36,8 @@ def _dodaj_dodatnie(a: str, b: str) -> str:
     if (a != "" and a[0] == "-") or (b != "" and b[0] == "-"):
         raise Exception("Obie liczby muszą być dodatnie!")
 
-    a = _usun_zera_wiodace(a)
-    b = _usun_zera_wiodace(b)
+    a = usun_zera_wiodace(a)
+    b = usun_zera_wiodace(b)
 
     dlugosc_a = len(a)
     dlugosc_b = len(b)
@@ -67,7 +67,7 @@ def _dodaj_dodatnie(a: str, b: str) -> str:
     # dodajemy pozostałe przeniesienie
     wynik = str(przeniesienie) + wynik
 
-    return _usun_zera_wiodace(wynik)
+    return usun_zera_wiodace(wynik)
 
 
 # dodaje zera na końcu liczby binarnej (dotyczy tylko liczb DODATNICH)
@@ -83,8 +83,8 @@ def _dodaj_zera_na_koncu(liczba: str, ile: int) -> str:
 
 # mnoży dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne
 def pomnoz(a: str, b: str) -> str:
-    a = _usun_zera_wiodace(a)
-    b = _usun_zera_wiodace(b)
+    a = usun_zera_wiodace(a)
+    b = usun_zera_wiodace(b)
 
     czy_minus = False
 
@@ -130,8 +130,8 @@ def porownaj(a: str, b: str) -> int:
     if (a != "" and a[0] == "-") or (b != "" and b[0] == "-"):
         raise Exception("Obie liczby muszą być dodatnie!")
 
-    a = _usun_zera_wiodace(a)
-    b = _usun_zera_wiodace(b)
+    a = usun_zera_wiodace(a)
+    b = usun_zera_wiodace(b)
     dlugosc_a = len(a)
     dlugosc_b = len(b)
 
@@ -169,8 +169,8 @@ def _odejmij_dodatnie(a: str, b: str) -> str:
     if (a != "" and a[0] == "-") or (b != "" and b[0] == "-"):
         raise Exception("Obie liczby muszą być dodatnie!")
 
-    a = _usun_zera_wiodace(a)
-    b = _usun_zera_wiodace(b)
+    a = usun_zera_wiodace(a)
+    b = usun_zera_wiodace(b)
 
     czy_minus = False
 
@@ -218,7 +218,7 @@ def _odejmij_dodatnie(a: str, b: str) -> str:
     for i in range(dlugosc_a - dlugosc_b - 1, -1, -1):
         wynik = a[i] + wynik
 
-    wynik = _usun_zera_wiodace(wynik)
+    wynik = usun_zera_wiodace(wynik)
 
     if czy_minus:
         return "-" + wynik
@@ -236,10 +236,10 @@ def zmien_znak_liczby(liczba: str) -> str:
 # dodaje dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne
 def dodaj(a: str, b: str) -> str:
     if a == "":
-        return _usun_zera_wiodace(b)
+        return usun_zera_wiodace(b)
     
     if b == "":
-        return _usun_zera_wiodace(a)
+        return usun_zera_wiodace(a)
     
     if a[0] != "-" and b[0] != "-":
         return _dodaj_dodatnie(a, b)
@@ -256,7 +256,7 @@ def dodaj(a: str, b: str) -> str:
 
 # oblicza wynik z dzielenia całkowitego liczba przez 2 dla DOWOLNEJ liczby binarnej
 def podziel_calkowicie_przez_2(liczba: str) -> str:
-    liczba = _usun_zera_wiodace(liczba)
+    liczba = usun_zera_wiodace(liczba)
 
     if liczba == "0" or liczba == "1":
         return "0"
@@ -279,8 +279,8 @@ def podziel_calkowicie_przez_2(liczba: str) -> str:
 # w szczególności podziel_calkowicie(a, b) nie musi się równać podziel_calkowicie(-a, -b)
 # ta funkcja istnieje głównie dla kolejnej funkcji, czyli modulo
 def podziel_calkowicie(a: str, b: str) -> str:
-    a = _usun_zera_wiodace(a)
-    b = _usun_zera_wiodace(b)
+    a = usun_zera_wiodace(a)
+    b = usun_zera_wiodace(b)
 
     czy_jeden = False # mówi, czy trzeba dodać jeden do wyniku przed ewentualnym dodaniem minusa (podłoga z dzielenia dodatniej liczby to jak sufit po usunięciu jej minusa)
     czy_minus = False # mówi, czy trzeba na końcu dodać minus do wyniku
