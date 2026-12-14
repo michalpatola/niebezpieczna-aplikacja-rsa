@@ -4,20 +4,18 @@ from dzialania_binarne import (
     zmien_znak_liczby,
     porownaj,
     podziel_calkowicie_przez_2,
-    podziel_calkowicie,
-    modulo,
+    podziel_calkowicie_z_reszta,
     usun_zera_wiodace
 )
 
 
-# oblicza a^n mod m w czasie O(log n)
+# oblicza a^n mod m
 def _szybkie_potegowanie_modulo(a: str, n: str, m: str) -> str:
     wynik = "1"
-    a = modulo(a, m)
     while n != "0":
         if n[-1] == "1":
-            wynik = modulo(pomnoz(wynik, a), m)
-        a = modulo(pomnoz(a, a), m)
+            _, wynik = podziel_calkowicie_z_reszta(pomnoz(wynik, a), m)
+        _, a = podziel_calkowicie_z_reszta(pomnoz(a, a), m)
         n = podziel_calkowicie_przez_2(n)
 
     return wynik
@@ -26,7 +24,7 @@ def _szybkie_potegowanie_modulo(a: str, n: str, m: str) -> str:
 # znajduje NWD(a,b)
 def _prosty_algorytm_euklidesa(a: str, b: str) -> str:
     while b != "0":
-        r = modulo(a, b)
+        _, r = podziel_calkowicie_z_reszta(a, b)
         a = b
         b = r
     return a
@@ -42,8 +40,8 @@ def _zwroc_tablice_ilorazow(a: str, b: str) -> list[str]:
 
     # b w końcu stanie się jedynką, bo a i b są względnie pierwsze (sprawdzamy to gdzie indziej)
     while b != "1":
-        Q.append(podziel_calkowicie(a, b))
-        r = modulo(a, b)
+        q, r = podziel_calkowicie_z_reszta(a, b)
+        Q.append(q)
         a = b
         b = r
     
@@ -60,15 +58,15 @@ def _rozszerzony_algorytm_euklidesa(a: str, m: str) -> str:
     for i in range(len(Q) - 2, -1, -1):
         x, y = dodaj(y, zmien_znak_liczby(pomnoz(x, Q[i]))), x
 
-    return modulo(x, m) # modulo jest po to, żeby x był ze zbioru {0, 1, 2, ..., m - 1}
+    return podziel_calkowicie_z_reszta(x, m)[1] # modulo jest po to, żeby x był ze zbioru {0, 1, 2, ..., m - 1}
 
 
 # # sprawdza, czy podana liczba jest liczbą pierwszą (ZBYT WOLNA DLA DUŻYCH LICZB, dlatego używamy testu millera-rabina z katalogu rng)
 # def _czy_pierwsza(liczba: str) -> bool:
 #     i = "10"
 #     iloczyn = pomnoz(i, i)
-#     while porownaj(iloczyn, liczba) == -1 or iloczyn == liczba:
-#         if modulo(liczba, i) == "0":
+#     while porownaj(iloczyn, liczba) <= 0:
+#         if podziel_calkowicie_z_reszta(liczba, i)[1] == "0":
 #             return False
 #         i = dodaj(i, "1")
 #         iloczyn = pomnoz(i, i)
@@ -90,7 +88,7 @@ def znajdz_klucz_prywatny(p: str, q: str, e: str) -> str:
     # # pierwszość sprawdza funkcja generująca p i q:
     # if not (_czy_pierwsza(p) and _czy_pierwsza(q)):
     #     raise Exception("Zarówno p, jak i q muszą być liczbami pierwszymi!")
-    if porownaj(e, "1") == -1 or e == "1" or porownaj(e, fi) == 1 or e == fi:
+    if porownaj(e, "1") <= 0 or porownaj(e, fi) >= 0:
         raise Exception("e musi być większe od 1 i mniejsze od (p - 1) * (q - 1)")
     if _prosty_algorytm_euklidesa(e, fi) != "1":
         raise Exception("e musi być względnie pierwsze z (p - 1) * (q - 1)")
@@ -109,7 +107,7 @@ def zaszyfruj_rsa(tekst_jawny: str, klucz_publiczny: str, modul_systemu: str) ->
     klucz_publiczny = usun_zera_wiodace(klucz_publiczny)
     modul_systemu = usun_zera_wiodace(modul_systemu)
 
-    if porownaj(tekst_jawny, "0") == -1 or porownaj(tekst_jawny, modul_systemu) == 1 or tekst_jawny == modul_systemu:
+    if porownaj(tekst_jawny, "0") == -1 or porownaj(tekst_jawny, modul_systemu) >= 0:
         raise Exception("Wiadomość musi być większa lub równa 0 i mniejsza od modułu systemu!") # inaczej nie będzie się dało jednoznacznie odszyfrować szyfrogramu
     
     szyfrogram = _szybkie_potegowanie_modulo(tekst_jawny, klucz_publiczny, modul_systemu)
