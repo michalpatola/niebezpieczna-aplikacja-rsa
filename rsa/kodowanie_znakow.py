@@ -1,5 +1,5 @@
 # napis zawierający wszystkie znaki obsługiwane przez nasz komunikator
-DOPUSZCZONE_ZNAKI = r""" 0123456789aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźżAĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ`~!@#$%^&*()-_=+[]{}\|;:'",.<>/?"""
+_DOPUSZCZONE_ZNAKI = r""" 0123456789aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźżAĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ`~!@#$%^&*()-_=+[]{}\|;:'",.<>/?"""
 
 
 # konwertuje liczbę dziesiętną na binarną
@@ -48,11 +48,13 @@ def _znajdz_indeks(znak: chr, napis: str) -> int:
 def _zakoduj_znak(znak: chr) -> str:
     if len(znak) != 1:
         raise Exception("Kodować można tylko pojedyncze znaki!")
-    if _znajdz_indeks(znak, DOPUSZCZONE_ZNAKI) == -1:
+    
+    indeks = _znajdz_indeks(znak, _DOPUSZCZONE_ZNAKI)
+    if indeks == -1:
          raise Exception("Kodowany znak musi być na dozwolonej liście!")
     # dopuszczone znaki są kodowane w podanej kolejności od zera
     # wystarczyłoby 7 bitów, ale zapasowo wszystkie kody będą ośmiobitowe
-    return _dopelnij_do_bajtu(_dec_na_bin(_znajdz_indeks(znak, DOPUSZCZONE_ZNAKI)))
+    return _dopelnij_do_bajtu(_dec_na_bin(indeks + 1)) # +1, żeby nie było kodu znaku składającego się z samych zer
 
 
 # sprawdza, czy ciąg znaków składa się z samych zer i jedynek
@@ -69,52 +71,63 @@ def _odkoduj_znak(bity: str) -> chr:
     if not _czy_liczba_binarna(bity):
         raise Exception("Nie można odkodować ciągu znaków innego niż binarnego!")
 
-    dec = _bin_na_dec(bity)
+    indeks = _bin_na_dec(bity) - 1 # -1, bo w funkcji _zakoduj_znak było +1
 
-    if dec >= len(DOPUSZCZONE_ZNAKI):
+    if indeks >= len(_DOPUSZCZONE_ZNAKI):
         raise Exception("Brak znaku o podanym ciągu bitów na dozwolonej liście!")
 
-    return DOPUSZCZONE_ZNAKI[dec]
+    return _DOPUSZCZONE_ZNAKI[indeks]
 
 
-# zakodowuje wiadomość na ciąg bitów zgodnie z poniższymi zasadami:
-# 1. wiadomości będą dzielone na bloki ośmioznakowe (czyli 64-bitowe) w celu szyfrowania, więc len(zakodowana_wiadomość) % 64 MUSI się równać 0
-# 2. każdy znak dopełnienia ostatniego bloku na razie będzie kodowany jako osiem jedynek (czyli odpowiadał liczbie dziesiętnej 255)
-# 3. dopełnienie będzie występować na KOŃCU ostatniego bloku
-# 4. zakodowany blok składa się ze sklejonych zakodowanych kolejnych znaków wiadomości (+ ewentualnego dopełnienia)
-# 5. zakodowana wiadomość składa się ze sklejonych zakodowanych kolejnych bloków
-def zakoduj_wiadomosc(wiadomosc: str) -> str:
-    zakodowana = ""
+# koduje tekst jawny zgodnie z poniższymi zasadami:
+# 1. tekst jawny będzie dzielony na bloki ośmioznakowe (czyli 64-bitowe) w celu szyfrowania
+# 2. zakodowany blok składa się ze sklejonych zakodowanych kolejnych znaków wiadomości
+# 3. zakodowana wiadomość jest listą, której elementami są kolejne bloki (ostatni może być niepełny, ale to nie szkodzi)
+def zakoduj_wiadomosc(wiadomosc: str) -> list[str]:
+    zakodowana = []
     dlugosc_wiadomosci = len(wiadomosc)
+    blok = ""
 
-    for i in range(dlugosc_wiadomosci):
-        zakodowana += _zakoduj_znak(wiadomosc[i])
+    i = 0
+    while i < dlugosc_wiadomosci:
+        blok += _zakoduj_znak(wiadomosc[i])
+        i += 1
 
-    # dodanie ewentualnego dopełnienia
-    if dlugosc_wiadomosci % 8 != 0:
-        for i in range(8 - (dlugosc_wiadomosci % 8)):
-            zakodowana += "11111111"
+        if i % 8 == 0:
+            zakodowana.append(blok)
+            blok = ""
+
+    if blok != "":
+        zakodowana.append(blok)
 
     return zakodowana
 
 
-# odkodowuje wiadomość zgodnie z powyższymi zasadami
-# UWAGA: ma sens tylko dla wiadomości o długości podzielnej przez 64 (pilnują tego: funkcja szyfrująca i odszyfrowująca RSA)
-def odkoduj_wiadomosc(wiadomosc: str) -> str:
+# odkodowuje odszyfrowaną wiadomość
+# trzeba mieć na uwadze, że liczba zer wiodących w blokach może być mniejsza niż przed szyfrowaniem i odszyfrowywaniem
+# każdy blok koduje 8 znaków (poza ostatnim, który może być krótszy)
+def odkoduj_wiadomosc(wiadomosc: list[str]) -> str:
     odkodowana = ""
-    bajt = ""
-    dlugosc_wiadomosci = len(wiadomosc)
+    liczba_blokow = len(wiadomosc)
 
-    i = 0
-    while i < dlugosc_wiadomosci:
-        bajt += wiadomosc[i]
-        i += 1
+    for i in range(liczba_blokow):
+        blok = wiadomosc[i]
+        dlugosc_bloku = len(blok)
+        reszta = dlugosc_bloku % 8
 
-        if i % 8 == 0:
-            if bajt == "11111111":
-                break
-            
-            odkodowana += _odkoduj_znak(bajt)
-            bajt = ""
+        # sufit z (dlugosc_bloku // 8):
+        if dlugosc_bloku % 8 == 0:
+            liczba_znakow = dlugosc_bloku // 8
+        else:
+            liczba_znakow = dlugosc_bloku // 8 + 1
+
+        mnoznik = 0
+        for j in range(liczba_znakow):
+            if j == 0 and reszta != 0:
+                odkodowana += _odkoduj_znak(blok[:reszta])
+            else:
+                indeks_poczatku = reszta + mnoznik * 8
+                odkodowana += _odkoduj_znak(blok[indeks_poczatku:(indeks_poczatku + 8)])
+                mnoznik += 1
 
     return odkodowana

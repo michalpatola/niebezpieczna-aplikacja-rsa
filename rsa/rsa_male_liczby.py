@@ -21,13 +21,14 @@ def _prosty_algorytm_euklidesa(a: int, b: int) -> int:
 
 
 # zwraca tablicę kolejnych ilorazów
-def _zwroc_tablice_ilorazow(a: int, b: int) -> list:
+def _zwroc_tablice_ilorazow(a: int, b: int) -> list[int]:
     Q = []
 
     # chcemy, żeby zawsze pierwsza liczba była niemniejsza od drugiej
     if a < b:
         a, b = b, a
 
+    # b w końcu stanie się jedynką, bo a i b są względnie pierwsze (sprawdzamy to gdzie indziej)
     while b > 1:
         Q.append(a // b)
         r = a % b
@@ -40,7 +41,7 @@ def _zwroc_tablice_ilorazow(a: int, b: int) -> list:
 # zwraca x takie, że x * a + y * m = 1 (mod m), czyli oblicza a^(-1)
 def _rozszerzony_algorytm_euklidesa(a: int, m: int) -> int:
     Q = _zwroc_tablice_ilorazow(a, m)
-    x = (-1) * Q[len(Q) - 1]
+    x = (-1) * Q[-1]
     y = 1
 
     # zauważyłem, jak współczynniki przy coraz wcześniejszych parach reszt zależą od poprzedniej pary współczynników, rozpisując sobie na przykładzie
