@@ -274,11 +274,13 @@ def podziel_calkowicie_przez_2(liczba: str) -> str:
 
 
 # oblicza wynik z dzielenia całkowitego a przez b dla DOWOLNYCH liczb binarnych
-# działa zgodnie z zasadami matematyki, czyli zwraca wynik taki, że:
-# a mod b = a - b * wynik
-# w szczególności podziel_calkowicie(a, b) nie musi się równać podziel_calkowicie(-a, -b)
-# ta funkcja istnieje głównie dla kolejnej funkcji, czyli modulo
-def podziel_calkowicie(a: str, b: str) -> str:
+# działa zgodnie z zasadami matematyki
+# w szczególności podziel_calkowicie_z_reszta(a, b) nie musi się równać podziel_calkowicie_z_reszta(-a, -b)
+# ORAZ
+# oblicza resztę z dzielenia a przez b dla DOWOLNYCH liczb binarnych
+# działa zgodnie z zasadami matematyki (reszta z dzielenia jest zawsze nieujemna), czyli tak:
+# a mod b = a - b * (a // b)
+def podziel_calkowicie_z_reszta(a: str, b: str) -> str:
     a = usun_zera_wiodace(a)
     b = usun_zera_wiodace(b)
 
@@ -301,43 +303,38 @@ def podziel_calkowicie(a: str, b: str) -> str:
     if porownaj(a, b) == -1:
         if czy_jeden:
             if czy_minus:
-                return "-1"
-            return "1"
-        return "0"
+                return "-1", dodaj(b, zmien_znak_liczby(a))
+            return "1", dodaj(b, zmien_znak_liczby(a))
+        return "0", a
 
-    # wyszukuję binarnie iloraz
-    lewy = "1"
-    prawy = a
-    srodek = podziel_calkowicie_przez_2(dodaj(lewy, prawy))
-    iloczyn = pomnoz(b, srodek)
-    kolejny_iloczyn = dodaj(iloczyn, b)
+    # zrezygnowałem z wyszukiwania binarnego wyniku i zastosowałem schemat znany z dzielenia w słupku
+    # zbiło to złożoność dzielenia (oraz przede wszystkim modulo!) z O(n^3) na O(n^2)
+    dlugosc_a = len(a)
+    dlugosc_b = len(b)
+    wycinek_a = a[:dlugosc_b]
+    if porownaj(wycinek_a, b) >= 0:
+        wynik = "1" 
+        reszta = _odejmij_dodatnie(wycinek_a, b)
+    else:
+        wynik = "0"
+        reszta = wycinek_a
 
-    # pętla zatrzymuje się, gdy:
-    # zgadnięty_iloraz * dzielnik == dzielna
-    # LUB
-    # dzielna należy do przedziału ( zgadnięty_iloraz * dzielnik, (zgadnięty_iloraz + 1) * dzielnik )
-    while not (iloczyn == a or kolejny_iloczyn == a or (porownaj(a, iloczyn) == 1 and porownaj(kolejny_iloczyn, a) == 1)):
-        if porownaj(a, iloczyn) == 1:
-            lewy = srodek
+    indeks_a = dlugosc_b
+    while indeks_a < dlugosc_a:
+        reszta += a[indeks_a]
+        if porownaj(reszta, b) >= 0:
+            wynik += "1"
+            reszta = _odejmij_dodatnie(reszta, b)
         else:
-            prawy = srodek
+            wynik += "0"
 
-        srodek = podziel_calkowicie_przez_2(dodaj(lewy, prawy))
-        iloczyn = pomnoz(b, srodek)
-        kolejny_iloczyn = dodaj(iloczyn, b)
+        indeks_a += 1
 
     # ostateczne modyfikacje wyniku
-    if kolejny_iloczyn == a:
-        srodek = dodaj(srodek, "1")
-    if czy_jeden and iloczyn != a and kolejny_iloczyn != a:
-        srodek = dodaj(srodek, "1")
+    if czy_jeden:
+        wynik = _dodaj_dodatnie(wynik, "1")
+        reszta = _dodaj_dodatnie(reszta, "1")
     if czy_minus:
-        return "-" + srodek
-    return srodek
+        wynik = "-" + wynik
 
-
-# oblicza resztę z dzielenia a przez b dla DOWOLNYCH liczb binarnych
-# działa zgodnie z zasadami matematyki (reszta z dzielenia jest zawsze nieujemna), czyli tak:
-# a mod b = a - b * podziel_calkowicie(a, b)
-def modulo(a: str, b: str) -> str:
-    return dodaj(a, zmien_znak_liczby(pomnoz(b, podziel_calkowicie(a, b))))
+    return usun_zera_wiodace(wynik), usun_zera_wiodace(reszta)
