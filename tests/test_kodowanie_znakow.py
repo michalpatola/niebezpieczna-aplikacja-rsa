@@ -13,7 +13,7 @@ from rsa.kodowanie_znakow import (
     _dopelnij_do_bajtu,
     _znajdz_indeks,
     _zakoduj_znak,
-    DOPUSZCZONE_ZNAKI,
+    _DOPUSZCZONE_ZNAKI,
 )
 
 
@@ -52,16 +52,16 @@ def test__dopelnij_do_bajtu_pelny_bajt_bez_zmian():
 # --- _znajdz_indeks ---
 
 def test__znajdz_indeks():
-    assert _znajdz_indeks(" ", DOPUSZCZONE_ZNAKI) == 0
-    assert _znajdz_indeks("0", DOPUSZCZONE_ZNAKI) == 1
-    assert _znajdz_indeks("a", DOPUSZCZONE_ZNAKI) == 11
-    assert _znajdz_indeks("€", DOPUSZCZONE_ZNAKI) == -1 
+    assert _znajdz_indeks(" ", _DOPUSZCZONE_ZNAKI) == 0
+    assert _znajdz_indeks("0", _DOPUSZCZONE_ZNAKI) == 1
+    assert _znajdz_indeks("a", _DOPUSZCZONE_ZNAKI) == 11
+    assert _znajdz_indeks("€", _DOPUSZCZONE_ZNAKI) == -1 
 
 
 # --- _zakoduj_znak ---
 
 def test__zakoduj_znak_zawsze_osiem_bitow():
-    for znak in DOPUSZCZONE_ZNAKI:
+    for znak in _DOPUSZCZONE_ZNAKI:
         kod = _zakoduj_znak(znak)
         assert len(kod) == 8
         assert all(bit in "01" for bit in kod)

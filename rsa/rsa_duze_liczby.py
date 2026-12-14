@@ -103,7 +103,7 @@ def znajdz_klucz_prywatny(p: str, q: str, e: str) -> str:
     return d
 
 
-# szyfruje wiadomość za pomocą RSA
+# szyfruje blok wiadomości za pomocą RSA
 def zaszyfruj_rsa(tekst_jawny: str, klucz_publiczny: str, modul_systemu: str) -> str:
     tekst_jawny = usun_zera_wiodace(tekst_jawny)
     klucz_publiczny = usun_zera_wiodace(klucz_publiczny)
@@ -120,18 +120,6 @@ def zaszyfruj_rsa(tekst_jawny: str, klucz_publiczny: str, modul_systemu: str) ->
     return szyfrogram
 
 
-# odszyfrowuje wiadomość za pomocą RSA
+# odszyfrowuje blok wiadomości za pomocą RSA
 def odszyfruj_rsa(szyfrogram: str, klucz_prywatny: str, modul_systemu: str) -> str:
     return _szybkie_potegowanie_modulo(szyfrogram, klucz_prywatny, modul_systemu)
-
-
-# # to się liczyło jakieś 3 minuty, więc na razie moduł systemu 128-bitowy jest trochę za duży
-# e = "10000000000000001"
-# p = "1011100111100110110010110011101011101100011110110011111011001001"
-# q = "1000011111110011010000000000101101100001011011000111110101111101"
-# n = pomnoz(p, q) # natychmiast
-# d = znajdz_klucz_prywatny(p, q, e) # natychmiast
-# M = "1011010001111100001010011110010100011010100000111111011001001101"
-# C = zaszyfruj_rsa(M, e, n) # około 10 sekund, bo e jest małe
-# print(C)
-# print(odszyfruj_rsa(C, d, n)) # około 3 minuty, bo duże d wyszło
