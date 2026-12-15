@@ -12,7 +12,9 @@ from pathlib import Path
 katalog_nadrzedny = Path(__file__).resolve().parent.parent
 sys.path.append(str(katalog_nadrzedny))
 
-from rsa.rsa_male_liczby import czy_pierwsza
+from rsa.rsa_male_liczby import _czy_pierwsza
+from rng.miller_rabin import czy_pierwsza_miller_rabin
+from rsa.kodowanie_znakow import _bin_na_dec
 import time
 
 #Stałe LCG
@@ -37,7 +39,29 @@ class NiebezpiecznyRNG:
         kandydat = self.z_zakresu(dolny, gorny)
         if kandydat % 2 == 0:
             kandydat += 1
-        while not czy_pierwsza(kandydat):
+        while not _czy_pierwsza(kandydat):
             kandydat+=2
         return kandydat
+
+    #zwraca jeden losowy bit jako 0 lub 1, zawsze bierzemy najwyzszy bit stanu
+    def losowy_bit(self) -> str:
+        if self.nastepna() >= M // 2:
+            return "1"
+        return "0"
+
+    def losowa_liczba_pierwsza_bitowa(self, n: int) -> str:
+        if n < 2:
+            raise Exception("Nie istnieje liczba pierwsza zapisana na mniej niż 2 bitach!")
+
+        while True:
+            # pierwszy bit zawsze 1, dzięki temu liczba ma dokładnie n bitów
+            kandydat = "1"
+            for i in range(n - 1):
+                kandydat += self.losowy_bit()
+
+            if n >= 3:
+                kandydat = kandydat[:-1] + "1"
+
+            if czy_pierwsza_miller_rabin(_bin_na_dec(kandydat)):
+                return kandydat
 
