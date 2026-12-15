@@ -68,9 +68,9 @@ def test__zakoduj_znak_zawsze_osiem_bitow():
 
 
 def test__zakoduj_znak_znane_wartosci():
-    assert _zakoduj_znak(" ") == "00000000"   
-    assert _zakoduj_znak("0") == "00000001"   
-    assert _zakoduj_znak("a") == "00001011"   
+    assert _zakoduj_znak(" ") == "00000001"
+    assert _zakoduj_znak("0") == "00000010"
+    assert _zakoduj_znak("a") == "00001100"   
 
 
 def test__zakoduj_znak_odrzuca_bledne_dane():

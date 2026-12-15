@@ -92,7 +92,7 @@ def test_round_trip_odszyfrowanie_zwraca_oryginal():
     p, q, e = 17, 11, 7
     N = p * q
     d = _znajdz_klucz_prywatny(p, q, e)
-    for M in [2, 3, 10, 100, 186]:        # wszystkie względnie pierwsze z N = 187
+    for M in [2, 3, 10, 100, 185]:        # wszystkie względnie pierwsze z N = 187        # wszystkie względnie pierwsze z N = 187
         szyfrogram = _zaszyfruj_rsa(M, e, N)
         assert _odszyfruj_rsa(szyfrogram, d, N) == M
 

@@ -9,7 +9,7 @@ katalog_nadrzedny = Path(__file__).resolve().parent.parent
 sys.path.append(str(katalog_nadrzedny))
 
 from rsa.dzialania_binarne import (
-    _usun_zera_wiodace,
+    usun_zera_wiodace,
     dodaj,
     _dodaj_zera_na_koncu,
     pomnoz,
@@ -17,10 +17,10 @@ from rsa.dzialania_binarne import (
 
 
 def test__usun_zera_wiodace():
-    assert _usun_zera_wiodace("00101") == "101"
-    assert _usun_zera_wiodace("101") == "101"
-    assert _usun_zera_wiodace("1000") == "1000"
-    assert _usun_zera_wiodace("0010") == "10"
+    assert usun_zera_wiodace("00101") == "101"
+    assert usun_zera_wiodace("101") == "101"
+    assert usun_zera_wiodace("1000") == "1000"
+    assert usun_zera_wiodace("0010") == "10"
 
 
 
