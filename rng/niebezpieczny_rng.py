@@ -12,9 +12,9 @@ from pathlib import Path
 katalog_nadrzedny = Path(__file__).resolve().parent.parent
 sys.path.append(str(katalog_nadrzedny))
 
-from rsa.rsa_male_liczby import _czy_pierwsza
+from rsa.kod_python.rsa_male_liczby import _czy_pierwsza
 from rng.miller_rabin import czy_pierwsza_miller_rabin
-from rsa.kodowanie_znakow import _bin_na_dec
+from rsa.kod_python.kodowanie_znakow import _bin_na_dec
 import time
 
 #Stałe LCG

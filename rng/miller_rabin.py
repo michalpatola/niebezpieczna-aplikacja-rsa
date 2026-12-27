@@ -4,7 +4,7 @@ from pathlib import Path
 katalog_nadrzedny = Path(__file__).resolve().parent.parent
 sys.path.append(str(katalog_nadrzedny))
 
-from rsa.rsa_male_liczby import _szybkie_potegowanie_modulo
+from rsa.kod_python.rsa_male_liczby import _szybkie_potegowanie_modulo
 
 # podstawy swiadkow, im wiecej sprawdzimy tym lepiej, tutaj bierzemy pierwsze 12 liczb pierwszych
 PODSTAWY_MILLERA_RABINA = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]

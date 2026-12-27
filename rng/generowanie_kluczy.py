@@ -1,4 +1,4 @@
-''''
+'''
 Program generujeacy klucz RSA, który wykorzystuje niebezpieczny generator.
 '''
 
