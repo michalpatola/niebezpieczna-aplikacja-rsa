@@ -29,13 +29,6 @@ def _bin_na_dec(liczba: str) -> int:
     return wynik
 
 
-# dopelnia ciąg znaków reprezentujący liczbę binarną do 8 bitów
-def _dopelnij_do_bajtu(liczba: str) -> str:
-    while len(liczba) < 8:
-        liczba = "0" + liczba
-    return liczba
-
-
 # znajduje indeks znaku w napisie
 def _znajdz_indeks(znak: chr, napis: str) -> int:
     for i in range(len(napis)):
@@ -54,7 +47,8 @@ def _zakoduj_znak(znak: chr) -> str:
          raise Exception("Kodowany znak musi być na dozwolonej liście!")
     # dopuszczone znaki są kodowane w podanej kolejności od zera
     # wystarczyłoby 7 bitów, ale zapasowo wszystkie kody będą ośmiobitowe
-    return _dopelnij_do_bajtu(_dec_na_bin(indeks + 1)) # +1, żeby nie było kodu znaku składającego się z samych zer
+    # +128, żeby kod każdego znaku zaczynał się od bitu 1 (uprości to dekodowanie oraz wyeliminuje trywialne punkty stałe szyfrowania)
+    return _dec_na_bin(indeks + 128)
 
 
 # sprawdza, czy ciąg znaków składa się z samych zer i jedynek
@@ -71,7 +65,7 @@ def _odkoduj_znak(bity: str) -> chr:
     if not _czy_liczba_binarna(bity):
         raise Exception("Nie można odkodować ciągu znaków innego niż binarnego!")
 
-    indeks = _bin_na_dec(bity) - 1 # -1, bo w funkcji _zakoduj_znak było +1
+    indeks = _bin_na_dec(bity) - 128 # -128, bo w funkcji _zakoduj_znak było +128
 
     if indeks >= len(_DOPUSZCZONE_ZNAKI):
         raise Exception("Brak znaku o podanym ciągu bitów na dozwolonej liście!")
@@ -104,7 +98,6 @@ def zakoduj_wiadomosc(wiadomosc: str) -> list[str]:
 
 
 # odkodowuje odszyfrowaną wiadomość
-# trzeba mieć na uwadze, że liczba zer wiodących w blokach może być mniejsza niż przed szyfrowaniem i odszyfrowywaniem
 # każdy blok koduje 8 znaków (poza ostatnim, który może być krótszy)
 def odkoduj_wiadomosc(wiadomosc: list[str]) -> str:
     odkodowana = ""
@@ -113,21 +106,14 @@ def odkoduj_wiadomosc(wiadomosc: list[str]) -> str:
     for i in range(liczba_blokow):
         blok = wiadomosc[i]
         dlugosc_bloku = len(blok)
-        reszta = dlugosc_bloku % 8
+        znak = ""
 
-        # sufit z (dlugosc_bloku // 8):
-        if dlugosc_bloku % 8 == 0:
-            liczba_znakow = dlugosc_bloku // 8
-        else:
-            liczba_znakow = dlugosc_bloku // 8 + 1
-
-        mnoznik = 0
-        for j in range(liczba_znakow):
-            if j == 0 and reszta != 0:
-                odkodowana += _odkoduj_znak(blok[:reszta])
-            else:
-                indeks_poczatku = reszta + mnoznik * 8
-                odkodowana += _odkoduj_znak(blok[indeks_poczatku:(indeks_poczatku + 8)])
-                mnoznik += 1
+        j = 0
+        while j < dlugosc_bloku:
+            znak += blok[j]
+            j += 1
+            if j % 8 == 0:
+                odkodowana += _odkoduj_znak(znak)
+                znak = ""
 
     return odkodowana

@@ -70,18 +70,7 @@ def _dodaj_dodatnie(a: str, b: str) -> str:
     return usun_zera_wiodace(wynik)
 
 
-# dodaje zera na końcu liczby binarnej (dotyczy tylko liczb DODATNICH)
-def _dodaj_zera_na_koncu(liczba: str, ile: int) -> str:
-    if liczba != "" and liczba[0] == "-":
-        raise Exception("Liczba musi być dodatnia!")
-
-    for i in range(ile):
-        liczba += "0"
-
-    return liczba
-
-
-# mnoży dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne
+# mnoży dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne w czasie O(n^2)
 def pomnoz(a: str, b: str) -> str:
     a = usun_zera_wiodace(a)
     b = usun_zera_wiodace(b)
@@ -104,13 +93,11 @@ def pomnoz(a: str, b: str) -> str:
         dlugosc_a, dlugosc_b = dlugosc_b, dlugosc_a
 
     wynik = ""
-    przesuniecie = 0
 
     for i in range(dlugosc_a - 1, -1, -1):
         if a[i] == "1":
-            wynik = _dodaj_dodatnie(wynik, _dodaj_zera_na_koncu(b, przesuniecie))
-
-        przesuniecie += 1
+            wynik = _dodaj_dodatnie(wynik, b)
+        b += "0"
 
     if wynik == "":
         return "0"
@@ -338,3 +325,75 @@ def podziel_calkowicie_z_reszta(a: str, b: str) -> str:
         wynik = "-" + wynik
 
     return usun_zera_wiodace(wynik), usun_zera_wiodace(reszta)
+
+
+# przesunięcie bitowe liczby a o n pozycji w lewo
+def przesun_w_lewo(a: str, n: str) -> str:
+    return a + n * "0"
+
+
+# zwraca (len(a) - n) pierwszych i n ostatnich cyfr liczby binarnej
+def podziel_na_czesci(a: str, n: str) -> str:
+    dlugosc_a = len(a)
+    indeks_konca = dlugosc_a - n
+
+    if indeks_konca <= 0:
+        return "0", a
+
+    return a[:indeks_konca], a[indeks_konca:]
+
+
+# funkcja rekurencyjna dla poniższej funkcji pomnoz_karatsuby
+# zwraca wynik mnożenia dwóch dodatnich liczb a i b
+# dlugosc_odciecia to dlugosc liczby, poniżej której przechodzimy na zwykłe mnożenie (przyspieszenie ze względu na narzut rekurencji)
+# wartość dlugosc_odciecia = 24 została wyznaczona eksperymentalnie (a przynajmniej na razie jest najlepsza)
+def rekurencja_karatsuby(a: str, b: str) -> str:
+    dlugosc_a = len(a)
+    dlugosc_b = len(b)
+    n = max(dlugosc_a, dlugosc_b)
+    m = n // 2
+
+    lewa_polowa_a, prawa_polowa_a = podziel_na_czesci(a, m)
+    lewa_polowa_b, prawa_polowa_b = podziel_na_czesci(b, m)
+
+    dlugosc_odciecia = 24
+    if len(lewa_polowa_a) <= dlugosc_odciecia or len(prawa_polowa_a) <= dlugosc_odciecia or len(lewa_polowa_b) <= dlugosc_odciecia or len(prawa_polowa_b) <= dlugosc_odciecia:
+        return pomnoz(a, b)
+
+    z_2 = rekurencja_karatsuby(lewa_polowa_a, lewa_polowa_b)
+    z_0 = rekurencja_karatsuby(prawa_polowa_a, prawa_polowa_b)
+    p = rekurencja_karatsuby(_dodaj_dodatnie(lewa_polowa_a, prawa_polowa_a), _dodaj_dodatnie(lewa_polowa_b, prawa_polowa_b))
+    z_1 = _odejmij_dodatnie(_odejmij_dodatnie(p, z_2), z_0)
+
+    pierwszy = przesun_w_lewo(z_2, 2 * m)
+    drugi = przesun_w_lewo(z_1, m)
+    trzeci = z_0
+
+    return _dodaj_dodatnie(_dodaj_dodatnie(pierwszy, drugi), trzeci)
+
+
+# mnoży dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne w czasie O(n^(log2(3)))
+# obecnie jest tylko trochę szybsza od funkcji pomnoz, ale po przepisaniu do C++ różnica może być większa
+def pomnoz_karatsuby(a: str, b: str) -> str:
+    a = usun_zera_wiodace(a)
+    b = usun_zera_wiodace(b)
+
+    czy_minus = False
+
+    if a[0] == "-":
+        czy_minus = not czy_minus
+        a = a[1:]
+
+    if b[0] == "-":
+        czy_minus = not czy_minus
+        b = b[1:]
+
+    wynik = rekurencja_karatsuby(a, b)
+
+    if wynik == "":
+        return "0"
+
+    if czy_minus:
+        return "-" + wynik
+
+    return wynik

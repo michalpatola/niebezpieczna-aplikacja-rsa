@@ -1,5 +1,5 @@
-''''
-Program generujeacy klucz RSA, który wykorzystuje niebezpieczny generator.
+'''
+Program generujący klucz RSA, który wykorzystuje niebezpieczny generator.
 '''
 
 from niebezpieczny_rng import NiebezpiecznyRNG
