@@ -1,18 +1,6 @@
 """
-Do działania aplikacji wystarczą tylko te 3 poniższe funkcje.
-Wszystkie pozostałe z katalogu rsa/kod_python są tylko pomocnicze.
+Do działania aplikacji wystarczą tylko te 3 poniższe funkcje (oprócz _main).
 """
-
-
-import sys
-from pathlib import Path
-katalog_nadrzedny = Path(__file__).resolve().parent.parent.parent
-sys.path.append(str(katalog_nadrzedny))
-from rng.niebezpieczny_rng import NiebezpiecznyRNG
-
-from time import sleep
-
-
 
 
 from kodowanie_znakow import (
@@ -21,7 +9,7 @@ from kodowanie_znakow import (
 )
 from dzialania_binarne import (
     usun_zera_wiodace,
-    pomnoz,
+    pomnoz_karatsuby,
     dodaj,
     porownaj,
 )
@@ -42,7 +30,7 @@ def znajdz_klucz_prywatny(p: str, q: str, e: str) -> str:
     if p == q:
         raise Exception("p oraz q muszą być różne od siebie!") # inaczej wzór na fi byłby inny ((fi = p*(p-1)) oraz złamanie N byłoby trywialne
 
-    fi = pomnoz(dodaj(p, "-1"), dodaj(q, "-1"))
+    fi = pomnoz_karatsuby(dodaj(p, "-1"), dodaj(q, "-1"))
 
     # # pierwszość sprawdza funkcja generująca p i q:
     # if not (_czy_pierwsza(p) and _czy_pierwsza(q)):
@@ -78,7 +66,8 @@ def zaszyfruj_wiadomosc(wiadomosc: str, klucz_publiczny: str, modul_systemu: str
 
 
 # odszyfrowuje wiadomość, będącą ciągiem binarnym, przy użyciu RSA
-def odszyfruj_wiadomosc(szyfrogram: str, klucz_prywatny: str, modul_systemu: str) -> str:
+def odszyfruj_wiadomosc(szyfrogram: str, klucz_prywatny: str, p: str, q: str) -> str:
+    modul_systemu = pomnoz_karatsuby(p, q)
     dlugosc_modulu_systemu = len(modul_systemu)
     tekst_jawny = []
     blok = ""
@@ -88,25 +77,60 @@ def odszyfruj_wiadomosc(szyfrogram: str, klucz_prywatny: str, modul_systemu: str
         blok += szyfrogram[i]
         i += 1
         if i % dlugosc_modulu_systemu == 0:
-            tekst_jawny.append(odszyfruj_rsa(blok, klucz_prywatny, modul_systemu))
+            tekst_jawny.append(odszyfruj_rsa(blok, klucz_prywatny, p, q))
             blok = ""
 
     return odkoduj_wiadomosc(tekst_jawny)
 
 
-generator = NiebezpiecznyRNG()
-liczba_bitow_modulu = 128
-p = generator.losowa_liczba_pierwsza_bitowa(liczba_bitow_modulu // 2)
-sleep(1)
-q = generator.losowa_liczba_pierwsza_bitowa(liczba_bitow_modulu // 2)
+# test czasu wykonania dla modułu o podanej długości (liczba_bitow_modulu)
+def _main() -> None:
+    import sys
+    from pathlib import Path
+    katalog_nadrzedny = Path(__file__).resolve().parent.parent.parent
+    sys.path.append(str(katalog_nadrzedny))
+    from rng.niebezpieczny_rng import NiebezpiecznyRNG
 
-N = pomnoz(p, q)
+    import time
 
-e = "10000000000000001"
-d = znajdz_klucz_prywatny(p, q, e)
 
-M = "Ala ma kota. Siema! Co tam słychać?"
-C = zaszyfruj_wiadomosc(M, e, N)
 
-print("C: " + C)
-print("M: " + odszyfruj_wiadomosc(C, d, N))
+    generator = NiebezpiecznyRNG()
+    liczba_bitow_modulu = 256
+    p = generator.losowa_liczba_pierwsza_bitowa(liczba_bitow_modulu // 2)
+    time.sleep(1)
+    q = generator.losowa_liczba_pierwsza_bitowa(liczba_bitow_modulu // 2)
+    print("Wylosowane p (liczba pierwsza): " + p)
+    print("Wylosowane q (liczba pierwsza): " + q)
+
+
+    N = pomnoz_karatsuby(p, q)
+    print("Moduł systemu (N = p * q): " + N)
+    e = "10000000000000001"
+    print("Klucz publiczny (e): " + e)
+
+    start = time.perf_counter()
+    d = znajdz_klucz_prywatny(p, q, e)
+    end = time.perf_counter()
+    print("Klucz prywatny (d = e^(-1) mod ((p - 1) * (q - 1))): " + d)
+    print("Czas trwania wyliczenia klucza prywatnego [s]:", end - start)
+
+    M = "Ala ma kota. Siema! Co tam słychać?"
+    print("Oryginalna wiadomość (M): " + M)
+    start = time.perf_counter()
+    C = zaszyfruj_wiadomosc(M, e, N)
+    end = time.perf_counter()
+    print("Szyfrogram: " + C)
+    print("Czas trwania szyfrowania wiadomości [s]:", end - start)
+
+    start = time.perf_counter()
+    print("Odszyfrowana wiadomość: " + odszyfruj_wiadomosc(C, d, p, q))
+    end = time.perf_counter()
+    print("Czas trwania odszyfrowywania wiadomości [s]:", end - start)
+
+    
+
+
+# test wykona się tylko po bezpośrednim uruchomieniu kodu
+if __name__ == "__main__":
+    _main()
