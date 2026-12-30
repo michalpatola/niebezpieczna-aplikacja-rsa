@@ -267,7 +267,7 @@ def podziel_calkowicie_przez_2(liczba: str) -> str:
 # oblicza resztę z dzielenia a przez b dla DOWOLNYCH liczb binarnych
 # działa zgodnie z zasadami matematyki (reszta z dzielenia jest zawsze nieujemna), czyli tak:
 # a mod b = a - b * (a // b)
-def podziel_calkowicie_z_reszta(a: str, b: str) -> str:
+def podziel_calkowicie_z_reszta(a: str, b: str) -> tuple[str, str]:
     a = usun_zera_wiodace(a)
     b = usun_zera_wiodace(b)
 
@@ -300,7 +300,7 @@ def podziel_calkowicie_z_reszta(a: str, b: str) -> str:
     dlugosc_b = len(b)
     wycinek_a = a[:dlugosc_b]
     if porownaj(wycinek_a, b) >= 0:
-        wynik = "1" 
+        wynik = "1"
         reszta = _odejmij_dodatnie(wycinek_a, b)
     else:
         wynik = "0"
@@ -328,12 +328,12 @@ def podziel_calkowicie_z_reszta(a: str, b: str) -> str:
 
 
 # przesunięcie bitowe liczby a o n pozycji w lewo
-def przesun_w_lewo(a: str, n: str) -> str:
+def przesun_w_lewo(a: str, n: int) -> str:
     return a + n * "0"
 
 
 # zwraca (len(a) - n) pierwszych i n ostatnich cyfr liczby binarnej
-def podziel_na_czesci(a: str, n: str) -> str:
+def podziel_na_czesci(a: str, n: int) -> tuple[str, str]:
     dlugosc_a = len(a)
     indeks_konca = dlugosc_a - n
 
@@ -357,7 +357,7 @@ def rekurencja_karatsuby(a: str, b: str) -> str:
     lewa_polowa_b, prawa_polowa_b = podziel_na_czesci(b, m)
 
     dlugosc_odciecia = 24
-    if len(lewa_polowa_a) <= dlugosc_odciecia or len(prawa_polowa_a) <= dlugosc_odciecia or len(lewa_polowa_b) <= dlugosc_odciecia or len(prawa_polowa_b) <= dlugosc_odciecia:
+    if m <= dlugosc_odciecia:
         return pomnoz(a, b)
 
     z_2 = rekurencja_karatsuby(lewa_polowa_a, lewa_polowa_b)
