@@ -129,20 +129,9 @@ std::deque<char> zaszyfruj_rsa(std::deque<char>& tekst_jawny, std::deque<char>& 
 
 // odszyfrowuje blok wiadomości za pomocą RSA
 // użycie CRT (wzoru Garnera) skróciło czas deszyfrowania kilkukrotnie
-std::deque<char> odszyfruj_rsa(std::deque<char>& szyfrogram, std::deque<char>& klucz_prywatny, std::deque<char>& p, std::deque<char>& q)
+std::deque<char> odszyfruj_rsa(std::deque<char>& szyfrogram, std::deque<char>& p, std::deque<char>& q, std::deque<char>& d_p, std::deque<char>& d_q, std::deque<char>& q_inv)
 {
     usun_zera_wiodace(szyfrogram);
-    usun_zera_wiodace(klucz_prywatny);
-    usun_zera_wiodace(p);
-    usun_zera_wiodace(q);
-    std::deque<char> minus_jeden = {'-', '1'};
-    std::deque<char> suma;
-
-    suma = dodaj(p, minus_jeden);
-    std::deque<char> d_p = podziel_calkowice_z_reszta(klucz_prywatny, suma)[1];
-    suma = dodaj(q, minus_jeden);
-    std::deque<char> d_q = podziel_calkowice_z_reszta(klucz_prywatny, suma)[1];
-    std::deque<char> q_inv = rozszerzony_algorytm_euklidesa(q, p);
 
     std::deque<char> m_1 = szybkie_potegowanie_modulo(podziel_calkowice_z_reszta(szyfrogram, p)[1], d_p, p);
     std::deque<char> m_2 = szybkie_potegowanie_modulo(podziel_calkowice_z_reszta(szyfrogram, q)[1], d_q, q);

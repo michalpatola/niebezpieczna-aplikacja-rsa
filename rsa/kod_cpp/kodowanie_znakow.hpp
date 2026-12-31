@@ -210,7 +210,6 @@ std::vector<std::deque<char>> zakoduj_wiadomosc(std::string& wiadomosc)
 std::string odkoduj_wiadomosc(std::vector<std::deque<char>>& wiadomosc)
 {
     std::string odkodowana = "";
-    std::deque<char> blok;
     std::deque<char> znak;
     int liczba_blokow = wiadomosc.size();
     int dlugosc_bloku;
@@ -218,7 +217,7 @@ std::string odkoduj_wiadomosc(std::vector<std::deque<char>>& wiadomosc)
 
     for(int i = 0; i < liczba_blokow; i++)
     {
-        blok = wiadomosc[i];
+        std::deque<char>& blok = wiadomosc[i];
         dlugosc_bloku = blok.size();
 
         j = 0;

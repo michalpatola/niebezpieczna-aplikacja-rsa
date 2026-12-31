@@ -390,7 +390,7 @@ std::vector<std::deque<char>> podziel_calkowice_z_reszta(std::deque<char> a, std
     usun_zera_wiodace(a);
     usun_zera_wiodace(b);
 
-    // mówi, czy trzeba dodać jeden do wyniku przed ewentualnym dodaniem minusa (podłoga z dzielenia dodatniej liczby to jak sufit po usunięciu jej minusa)
+    // mówi, czy trzeba dodać jeden do ilorazu przed ewentualnym dodaniem minusa (podłoga z dzielenia dodatniej liczby to jak sufit po usunięciu jej minusa)
     bool czy_jeden = false;
     // mówi, czy trzeba na końcu dodać minus do wyniku
     bool czy_minus = false;
@@ -486,11 +486,14 @@ std::vector<std::deque<char>> podziel_calkowice_z_reszta(std::deque<char> a, std
     }
 
     // ostateczne modyfikacje wyniku
-    if(czy_jeden)
+    
+    std::deque<char> zero = {'0'};
+
+    if(czy_jeden && porownaj(reszta, zero) != 0)
     {
         std::deque<char> jeden = {'1'};
         iloraz = dodaj_dodatnie(iloraz, jeden);
-        reszta = dodaj_dodatnie(reszta, jeden);
+        reszta = odejmij_dodatnie(b, reszta); // korekta reszty
     }
 
     if(czy_minus)
@@ -556,7 +559,7 @@ std::vector<std::deque<char>> podziel_na_czesci(std::deque<char>& a, int n)
 // funkcja rekurencyjna dla poniższej funkcji pomnoz_karatsuby
 // zwraca wynik mnożenia dwóch dodatnich liczb a i b
 // dlugosc_odciecia to dlugosc liczby, poniżej której przechodzimy na zwykłe mnożenie (przyspieszenie ze względu na narzut rekurencji)
-// wartość dlugosc_odciecia = 48 została wyznaczona eksperymentalnie
+// wartość dlugosc_odciecia = 80 została wyznaczona eksperymentalnie
 std::deque<char> rekurencja_karatsuby(std::deque<char>& a, std::deque<char>& b)
 {
     int dlugosc_a = a.size();
@@ -564,20 +567,20 @@ std::deque<char> rekurencja_karatsuby(std::deque<char>& a, std::deque<char>& b)
     int n = std::max(dlugosc_a, dlugosc_b);
     int m = n / 2;
 
-    std::vector<std::deque<char>> podzial_a_na_czesci = podziel_na_czesci(a, m);
-    std::deque<char> lewa_polowa_a = podzial_a_na_czesci[0];
-    std::deque<char> prawa_polowa_a = podzial_a_na_czesci[1];
-
-    std::vector<std::deque<char>> podzial_b_na_czesci = podziel_na_czesci(b, m);
-    std::deque<char> lewa_polowa_b = podzial_b_na_czesci[0];
-    std::deque<char> prawa_polowa_b = podzial_b_na_czesci[1];
-
-    int dlugosc_odciecia = 48;
+    int dlugosc_odciecia = 80;
 
     if(m <= dlugosc_odciecia)
     {
         return pomnoz(a, b);
     }
+
+    std::vector<std::deque<char>> podzial_a_na_czesci = podziel_na_czesci(a, m);
+    std::deque<char>& lewa_polowa_a = podzial_a_na_czesci[0];
+    std::deque<char>& prawa_polowa_a = podzial_a_na_czesci[1];
+
+    std::vector<std::deque<char>> podzial_b_na_czesci = podziel_na_czesci(b, m);
+    std::deque<char>& lewa_polowa_b = podzial_b_na_czesci[0];
+    std::deque<char>& prawa_polowa_b = podzial_b_na_czesci[1];
 
     std::deque<char> z_2 = rekurencja_karatsuby(lewa_polowa_a, lewa_polowa_b);
     std::deque<char> z_0 = rekurencja_karatsuby(prawa_polowa_a, prawa_polowa_b);

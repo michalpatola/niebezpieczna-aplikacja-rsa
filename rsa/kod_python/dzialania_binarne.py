@@ -271,7 +271,7 @@ def podziel_calkowicie_z_reszta(a: str, b: str) -> tuple[str, str]:
     a = usun_zera_wiodace(a)
     b = usun_zera_wiodace(b)
 
-    czy_jeden = False # mówi, czy trzeba dodać jeden do wyniku przed ewentualnym dodaniem minusa (podłoga z dzielenia dodatniej liczby to jak sufit po usunięciu jej minusa)
+    czy_jeden = False # mówi, czy trzeba dodać jeden do ilorazu przed ewentualnym dodaniem minusa (podłoga z dzielenia dodatniej liczby to jak sufit po usunięciu jej minusa)
     czy_minus = False # mówi, czy trzeba na końcu dodać minus do wyniku
 
     if a[0] == "-":
@@ -300,31 +300,31 @@ def podziel_calkowicie_z_reszta(a: str, b: str) -> tuple[str, str]:
     dlugosc_b = len(b)
     wycinek_a = a[:dlugosc_b]
     if porownaj(wycinek_a, b) >= 0:
-        wynik = "1"
+        iloraz = "1"
         reszta = _odejmij_dodatnie(wycinek_a, b)
     else:
-        wynik = "0"
+        iloraz = "0"
         reszta = wycinek_a
 
     indeks_a = dlugosc_b
     while indeks_a < dlugosc_a:
         reszta += a[indeks_a]
         if porownaj(reszta, b) >= 0:
-            wynik += "1"
+            iloraz += "1"
             reszta = _odejmij_dodatnie(reszta, b)
         else:
-            wynik += "0"
+            iloraz += "0"
 
         indeks_a += 1
 
     # ostateczne modyfikacje wyniku
-    if czy_jeden:
-        wynik = _dodaj_dodatnie(wynik, "1")
-        reszta = _dodaj_dodatnie(reszta, "1")
+    if czy_jeden and porownaj(reszta, "0") != 0:
+        iloraz = _dodaj_dodatnie(iloraz, "1")
+        reszta = _odejmij_dodatnie(b, reszta) # korekta reszty
     if czy_minus:
-        wynik = "-" + wynik
+        iloraz = "-" + iloraz
 
-    return usun_zera_wiodace(wynik), usun_zera_wiodace(reszta)
+    return usun_zera_wiodace(iloraz), usun_zera_wiodace(reszta)
 
 
 # przesunięcie bitowe liczby a o n pozycji w lewo
