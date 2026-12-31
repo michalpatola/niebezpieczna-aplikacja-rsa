@@ -1,3 +1,5 @@
+#pragma once
+
 #include <string>
 #include <deque>
 #include <stdexcept>
@@ -8,41 +10,6 @@
 
 
 // Liczby ujemne kodowane są zwyczajnie przez dodanie znaku "-" na początku liczby.
-
-
-// zamienia liczbę z ciągu znaków (string) na kolejkę obustronną (deque)
-/*
-używam deque do wymagających obliczeniowo operacji, bo daje ona:
-dostęp do dowolnego elementu po indeksie,
-dodawanie/usuwanie elementu na końcu oraz
-dodawanie/usuwanie elementu na początku
-wszystko w czasie stałym
-*/
-std::deque<char> zamien_string_na_deque(std::string& napis)
-{
-    std::deque<char> kolejka;
-
-    for(int i = 0; i < napis.length(); i++)
-    {
-        kolejka.push_back(napis[i]);
-    }
-
-    return kolejka;
-}
-
-
-// zamienia deque na string
-std::string zamien_deque_na_string(std::deque<char>& kolejka)
-{
-    std::string napis = "";
-
-    for(int i = 0; i < kolejka.size(); i++)
-    {
-        napis += kolejka[i];
-    }
-
-    return napis;
-}
 
 
 // usuwa zera na początku liczby binarnej (DODATNIEJ lub UJEMNEJ)
@@ -83,7 +50,7 @@ void usun_zera_wiodace(std::deque<char>& liczba)
 
 
 // dodaje dwie DODATNIE liczby binarne
-std::deque<char> dodaj_dodatnie(std::deque<char>& a, std::deque<char>& b)
+std::deque<char> dodaj_dodatnie(std::deque<char> a, std::deque<char> b)
 {
     if((!a.empty() && a[0] == '-') || (!b.empty() && b[0] == '-'))
     {
@@ -136,7 +103,7 @@ std::deque<char> dodaj_dodatnie(std::deque<char>& a, std::deque<char>& b)
 
 
 // mnoży dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne w czasie O(n^2)
-std::deque<char> pomnoz(std::deque<char>& a, std::deque<char>& b)
+std::deque<char> pomnoz(std::deque<char> a, std::deque<char> b)
 {
     usun_zera_wiodace(a);
     usun_zera_wiodace(b);
@@ -241,7 +208,7 @@ int porownaj(std::deque<char>& a, std::deque<char>& b)
 
 
 // oblicza a - b, gdzie a oraz b to DODATNIE liczby binarne
-std::deque<char> odejmij_dodatnie(std::deque<char>& a, std::deque<char>& b)
+std::deque<char> odejmij_dodatnie(std::deque<char> a, std::deque<char> b)
 {
     if((!a.empty() && a[0] == '-') || (!b.empty() && b[0] == '-'))
     {
@@ -336,7 +303,7 @@ void zmien_znak_liczby(std::deque<char>& liczba)
 
 
 // dodaje dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne
-std::deque<char> dodaj(std::deque<char>& a, std::deque<char>& b)
+std::deque<char> dodaj(std::deque<char> a, std::deque<char> b)
 {
     if(a.empty())
     {
@@ -418,7 +385,7 @@ oblicza resztę z dzielenia a przez b dla DOWOLNYCH liczb binarnych
 działa zgodnie z zasadami matematyki (reszta z dzielenia jest zawsze nieujemna), czyli tak:
 a mod b = a - b * (a // b)
 */
-std::vector<std::deque<char>> podziel_calkowice_z_reszta(std::deque<char>& a, std::deque<char>& b)
+std::vector<std::deque<char>> podziel_calkowice_z_reszta(std::deque<char> a, std::deque<char> b)
 {
     usun_zera_wiodace(a);
     usun_zera_wiodace(b);
@@ -523,7 +490,6 @@ std::vector<std::deque<char>> podziel_calkowice_z_reszta(std::deque<char>& a, st
     {
         std::deque<char> jeden = {'1'};
         iloraz = dodaj_dodatnie(iloraz, jeden);
-        jeden = {'1'}; // bo mogło zostać zamienione miejscami w pamięci ze zmienną iloraz
         reszta = dodaj_dodatnie(reszta, jeden);
     }
 
@@ -590,7 +556,7 @@ std::vector<std::deque<char>> podziel_na_czesci(std::deque<char>& a, int n)
 // funkcja rekurencyjna dla poniższej funkcji pomnoz_karatsuby
 // zwraca wynik mnożenia dwóch dodatnich liczb a i b
 // dlugosc_odciecia to dlugosc liczby, poniżej której przechodzimy na zwykłe mnożenie (przyspieszenie ze względu na narzut rekurencji)
-// wartość dlugosc_odciecia = ? została wyznaczona eksperymentalnie
+// wartość dlugosc_odciecia = 48 została wyznaczona eksperymentalnie
 std::deque<char> rekurencja_karatsuby(std::deque<char>& a, std::deque<char>& b)
 {
     int dlugosc_a = a.size();
@@ -606,7 +572,7 @@ std::deque<char> rekurencja_karatsuby(std::deque<char>& a, std::deque<char>& b)
     std::deque<char> lewa_polowa_b = podzial_b_na_czesci[0];
     std::deque<char> prawa_polowa_b = podzial_b_na_czesci[1];
 
-    int dlugosc_odciecia = 32;
+    int dlugosc_odciecia = 48;
 
     if(m <= dlugosc_odciecia)
     {
@@ -632,7 +598,7 @@ std::deque<char> rekurencja_karatsuby(std::deque<char>& a, std::deque<char>& b)
 
 // mnoży dwie DOWOLNE (zarówno dodatnie, jak i ujemne) liczby binarne w czasie O(n^(log2(3)))
 // obecnie jest tylko trochę szybsza od funkcji pomnoz, ale po przepisaniu do C++ różnica może być większa
-std::deque<char> pomnoz_karatsuby(std::deque<char>& a, std::deque<char>& b)
+std::deque<char> pomnoz_karatsuby(std::deque<char> a, std::deque<char> b)
 {
     usun_zera_wiodace(a);
     usun_zera_wiodace(b);

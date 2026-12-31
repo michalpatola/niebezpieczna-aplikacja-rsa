@@ -82,6 +82,8 @@ def zaszyfruj_rsa(tekst_jawny: str, klucz_publiczny: str, modul_systemu: str) ->
 
     if porownaj(tekst_jawny, "0") == -1 or porownaj(tekst_jawny, modul_systemu) >= 0:
         raise Exception("Wiadomość musi być większa lub równa 0 i mniejsza od modułu systemu!") # inaczej nie będzie się dało jednoznacznie odszyfrować szyfrogramu
+    if _prosty_algorytm_euklidesa(tekst_jawny, modul_systemu) != "1":
+        raise Exception("Wiadomość musi być względnie pierwsza z modułem systemu!") # inaczej łatwo wyliczyć klucz prywatny z C oraz N = p * q
 
     szyfrogram = _szybkie_potegowanie_modulo(tekst_jawny, klucz_publiczny, modul_systemu)
 
