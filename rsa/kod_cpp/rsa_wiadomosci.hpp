@@ -1,15 +1,12 @@
-#include <iostream>
+#pragma once
+
 #include <deque>
 #include <vector>
+#include <string>
 #include <stdexcept>
-#include <chrono>
 #include "kodowanie_znakow.hpp"
 #include "dzialania_binarne.hpp"
 #include "rsa_duze_liczby.hpp"
-
-
-
-// Do działania aplikacji wystarczą tylko te 3 poniższe funkcje (oprócz main).
 
 
 // znajduje klucz prywatny d, czyli odwrotność e w modulo (p-1)*(q-1)
@@ -62,6 +59,8 @@ szyfrogram powstaje ze sklejenia tych dopełnionych po zaszyfrowaniu bloków, bo
 */
 std::string zaszyfruj_wiadomosc(std::string& wiadomosc, std::deque<char>& klucz_publiczny, std::deque<char>& modul_systemu)
 {
+    usun_zera_wiodace(modul_systemu);
+    
     std::vector<std::deque<char>> bloki = zakoduj_wiadomosc(wiadomosc);
     std::deque<char> szyfrogram;
     std::deque<char> zaszyfrowany_blok;
@@ -98,11 +97,8 @@ std::string odszyfruj_wiadomosc(std::string& szyfrogram, std::deque<char>& klucz
     usun_zera_wiodace(q);
 
     std::deque<char> minus_jeden = {'-', '1'};
-    std::deque<char> suma;
-    suma = dodaj(p, minus_jeden);
-    std::deque<char> d_p = podziel_calkowice_z_reszta(klucz_prywatny, suma)[1];
-    suma = dodaj(q, minus_jeden);
-    std::deque<char> d_q = podziel_calkowice_z_reszta(klucz_prywatny, suma)[1];
+    std::deque<char> d_p = podziel_calkowice_z_reszta(klucz_prywatny, dodaj(p, minus_jeden))[1];
+    std::deque<char> d_q = podziel_calkowice_z_reszta(klucz_prywatny, dodaj(q, minus_jeden))[1];
     std::deque<char> q_inv = rozszerzony_algorytm_euklidesa(q, p);
 
     std::deque<char> modul_systemu = pomnoz_karatsuby(p, q);
@@ -124,45 +120,4 @@ std::string odszyfruj_wiadomosc(std::string& szyfrogram, std::deque<char>& klucz
     }
 
     return odkoduj_wiadomosc(tekst_jawny);
-}
-
-
-// test dla modułu systemu 256-bitowego
-int main()
-{
-    std::string p = "11010101110011100101100100111010110111000111101111101000011101101111010000000111101111001011101010010101000000100011111110010111";
-    std::string q = "10001100011101010001110000001101111001111101000010101000110111111111101001111010111100010001001111111000100101010111110001110011";
-    std::string e = "10000000000000001";
-    std::deque<char> p_kolejka = zamien_string_na_deque(p);
-    std::deque<char> q_kolejka = zamien_string_na_deque(q);
-    std::deque<char> e_kolejka = zamien_string_na_deque(e);
-
-    std::deque<char> n_kolejka = pomnoz_karatsuby(p_kolejka, q_kolejka);
-    std::string n = zamien_deque_na_string(n_kolejka);
-    std::cout << "n: " << n << "\n";
-
-    auto start = std::chrono::steady_clock::now();
-    std::deque<char> d_kolejka = znajdz_klucz_prywatny(p_kolejka, q_kolejka, e_kolejka);
-    auto stop = std::chrono::steady_clock::now();
-    auto czas_us = std::chrono::duration_cast<std::chrono::microseconds>(stop - start);
-    std::cout << "czas obliczenia d: " << czas_us.count() << "\n";
-    std::string d = zamien_deque_na_string(d_kolejka);
-    std::cout << "d: " << d << "\n";
-
-    std::string m = "Ala ma kota. Siema! Co tam słychać?";
-    start = std::chrono::steady_clock::now();
-    std::string c = zaszyfruj_wiadomosc(m, e_kolejka, n_kolejka);
-    stop = std::chrono::steady_clock::now();
-    auto czas_ms = std::chrono::duration_cast<std::chrono::milliseconds>(stop - start);
-    std::cout << "czas obliczenia c: " << czas_ms.count() << "\n";
-    std::cout << "c: " << c << "\n";
-
-    start = std::chrono::steady_clock::now();
-    std::string odszyfrowana = odszyfruj_wiadomosc(c, d_kolejka, p_kolejka, q_kolejka);
-    stop = std::chrono::steady_clock::now();
-    czas_ms = std::chrono::duration_cast<std::chrono::milliseconds>(stop - start);
-    std::cout << "czas odszyfrowania c: " << czas_ms.count() << "\n";
-    std::cout << "odszyfrowana: " << odszyfrowana << "\n";
-
-    return 0;
 }
