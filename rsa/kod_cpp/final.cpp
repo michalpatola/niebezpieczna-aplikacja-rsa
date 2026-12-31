@@ -93,6 +93,18 @@ std::string zaszyfruj_wiadomosc(std::string& wiadomosc, std::deque<char>& klucz_
 // odszyfrowuje wiadomość, będącą ciągiem binarnym, przy użyciu RSA
 std::string odszyfruj_wiadomosc(std::string& szyfrogram, std::deque<char>& klucz_prywatny, std::deque<char>& p, std::deque<char>& q)
 {
+    usun_zera_wiodace(klucz_prywatny);
+    usun_zera_wiodace(p);
+    usun_zera_wiodace(q);
+
+    std::deque<char> minus_jeden = {'-', '1'};
+    std::deque<char> suma;
+    suma = dodaj(p, minus_jeden);
+    std::deque<char> d_p = podziel_calkowice_z_reszta(klucz_prywatny, suma)[1];
+    suma = dodaj(q, minus_jeden);
+    std::deque<char> d_q = podziel_calkowice_z_reszta(klucz_prywatny, suma)[1];
+    std::deque<char> q_inv = rozszerzony_algorytm_euklidesa(q, p);
+
     std::deque<char> modul_systemu = pomnoz_karatsuby(p, q);
     int dlugosc_modulu_systemu = modul_systemu.size();
     std::vector<std::deque<char>> tekst_jawny;
@@ -106,7 +118,7 @@ std::string odszyfruj_wiadomosc(std::string& szyfrogram, std::deque<char>& klucz
 
         if(i % dlugosc_modulu_systemu == 0)
         {
-            tekst_jawny.push_back(odszyfruj_rsa(blok, klucz_prywatny, p, q));
+            tekst_jawny.push_back(odszyfruj_rsa(blok, p, q, d_p, d_q, q_inv));
             blok.clear();
         }
     }
